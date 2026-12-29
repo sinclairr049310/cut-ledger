@@ -1,0 +1,33 @@
+{
+  "contract": "one-proxy-per-original",
+  "rate": "30000/1001",
+  "mode": "DF",
+  "assets": [
+    {
+      "id": "card-A",
+      "reel": "R7",
+      "start": "23:59:59;24",
+      "frames": 12
+    },
+    {
+      "id": "card-B",
+      "reel": "R7",
+      "start": "00:00:00;00",
+      "frames": 12
+    }
+  ],
+  "edits": [
+    {
+      "proxy": "P",
+      "reel": "R7",
+      "start": "00:00:00;00",
+      "frames": 3
+    },
+    {
+      "proxy": "Q",
+      "reel": "R7",
+      "start": "00:00:00;04",
+      "frames": 2
+    }
+  ]
+}
