@@ -1,0 +1,23 @@
+{
+  "name": "cut-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "A pinned Knolo runbook and a read-only proxy relink preflight for 29.97 DF edits.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test && node scripts/evidence.mjs verify",
+    "demo": "node src/check.mjs cases/midnight.json",
+    "lab": "node scripts/lab.mjs",
+    "replay": "node scripts/evidence.mjs replay",
+    "record": "node scripts/evidence.mjs record"
+  },
+  "devDependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  }
+}
