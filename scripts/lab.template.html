@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut Ledger · Which original owns the frame?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111719;color:#f4f6f2;font:16px/1.48 "Segoe UI",system-ui,sans-serif}
+main{width:min(1060px,92%);margin:0 auto;padding:34px 0 64px}
+header,.row,.strip,nav{display:flex;align-items:center;gap:14px}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid #374043;padding-bottom:17px}
+header strong{font-size:21px;letter-spacing:-.6px}
+header strong:before{content:"";display:inline-block;width:22px;height:18px;transform:skewX(-23deg);background:linear-gradient(90deg,#acf5bd 0 40%,transparent 40% 54%,#acf5bd 54%);margin:0 11px 0 5px;vertical-align:-1px}
+.mono,small,.strip,summary{font:13px/1.5 Consolas,monospace;color:#b6c5c7}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5.5vw,65px);line-height:1.05;letter-spacing:-.05em;font-weight:650;margin:33px 0 13px}
+p{color:#bac7c9;max-width:76ch}
+nav{gap:6px;flex-wrap:wrap;margin:24px 0}
+button{font:600 15px "Segoe UI",system-ui;padding:11px 17px;border-radius:6px;background:#20292e;color:#d3dddf;border:1px solid #36454a;cursor:pointer}
+button:hover{border-color:#9caeae}
+button[aria-pressed=true]{background:#acf5bd;color:#10221a;border-color:transparent}
+section,details{background:#192124;border:1px solid #323d42;border-radius:12px;padding:22px 25px;margin-top:14px}
+.kicker{font:600 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.11em;color:#9dd5ff}
+.strip{margin:8px 0;gap:0}
+.strip span{width:78px;flex-shrink:0;color:#dbe8ea}
+.track{display:grid;grid-template-columns:repeat(18,1fr);flex:1;gap:3px}
+i{font:13px/31px Consolas,monospace;text-align:center;border-radius:2px;color:#94a7a9;min-width:0}
+.track i:nth-child(7){box-shadow:-2px 0 #fff}
+.track .on{background:#86c8fb;color:#102632}
+.track .cut{background:#b8dad9;color:#14332c}
+.track .mark{background:#ffbf78;color:#291e19}
+.track .off{background:#243035}
+.foot{margin:16px 0 0;font-size:14px}
+h2{font-size:27px;font-weight:600;letter-spacing:-.5px;margin:6px 0 7px}
+#reason{color:#d3dedf}
+#decision{border-left:4px solid var(--status)}
+#state{color:var(--status)}
+#proof{overflow-wrap:anywhere;font-size:12px}
+summary{cursor:pointer;color:#acf5bd}
+article{white-space:pre-line;margin:20px 0}
+pre{overflow:auto;font-size:14px}
+@media(max-width:620px){main{padding-top:20px} .strip span{width:54px} .strip,.mono,small{font-size:11px}.track{gap:1px}i{font-size:9px;line-height:24px}section,details{padding:16px 12px}.row{align-items:start;flex-direction:column;gap:0}button{font-size:13px;padding:9px 11px}header small{max-width:145px;text-align:right}}
+</style>
+<main>
+<header><strong>Cut Ledger</strong><small>RELINK LAB  /  30000:1001 DF</small></header>
+<h1>One frame changes both cuts.</h1>
+<p>Two originals share reel tag R7. Each proxy must map to a different original. Can you tell which file a cut belongs to when the timecode wraps at midnight?</p>
+<nav aria-label="Choose an edit list">
+<button aria-pressed="false">01 · No anchor</button>
+<button aria-pressed="true">02 · Anchor Q</button>
+<button aria-pressed="false">03 · Anchor both</button>
+</nav>
+<section>
+<div class="row"><div class="kicker">Source positions</div><small>23:59:59;24 → 00:00:00;11</small></div>
+<div id="tracks"></div>
+<p class="foot">Each cell is one frame. White line: midnight. Blue: available media. Green: cuts. Orange: a one-frame use just before midnight.</p>
+</section>
+<section id="decision" aria-live="polite">
+<div id="state" class="kicker"></div><h2 id="result"></h2><p id="reason"></p>
+</section>
+<details><summary id="summary"></summary>
+<article id="card"></article><p id="proof" class="mono"></p>
+<p class="foot">This is a recorded search, not a live verifier. Run npm test in the repository to check the receipts. The solver, not the receipt, establishes which assignments fit the manifest.</p>
+</details>
+<details><summary>Inspect solver output</summary><pre id="raw"></pre></details>
+</main>
+<script>
+const data=/*CASES*/;
+const get=id=>document.getElementById(id);
+const buttons=[...document.querySelectorAll('button')];
+function choose(n){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+  const c=data[n];
+  get('tracks').replaceChildren();
+  for(const [name,start,end,anchor] of [['Frame',0,0,false],['card-A',0,12,false],['card-B',6,18,false],['P',6,9,n===2],['Q',10,12,n>0]]){
+    const row=document.createElement('div'), title=document.createElement('span'), line=document.createElement('div');
+    row.className='strip'; title.textContent=name; line.className='track';
+    for(let i=0;i<18;i++){
+      const f=document.createElement('i');
+      if(name==='Frame') f.textContent=String((24+i)%30).padStart(2,'0');
+      else f.className=anchor&&i===5?'mark':i>=start&&i<end?(name.length===1?'cut':'on'):'off';
+      line.append(f);
+    }
+    row.append(title,line); get('tracks').append(row);
+  }
+  get('decision').style.setProperty('--status',['#ffca86','#acf5bd','#fcaba3'][n]);
+  get('state').textContent=c.report.status+'  /  '+c.name+'.json';
+  get('result').textContent=['Either pairing fits.','P → card-B   /   Q → card-A','Two proxies need the same file.'][n];
+  get('reason').textContent=[
+    'Both cuts fall inside the overlap. The two witness maps fit equally well. Ask for a transcode log instead of choosing by filename.',
+    'Only card-A contains frame 29. That fixes Q, including its later cut at frames 04–05. P must therefore use card-B, even though its own cut fits both.',
+    'Both proxies now require frame 29. Only card-A covers it. This violates the one-to-one contract. Check for a missing original or duplicate transcode.'
+  ][n];
+  get('summary').textContent='Read the Knolo card · '+c.query;
+  get('card').textContent=c.card.replace(/^# /,'');
+  get('proof').textContent='Receipt: '+c.rid+' · Object: '+c.id;
+  get('raw').textContent=JSON.stringify(c.report,null,2);
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+choose(1);
+</script>
+</html>
